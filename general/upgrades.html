@@ -14,6 +14,7 @@
     --text:#e8ecff; --muted:#9aa5d1; --green:#4ade80; --red:#f87171; --blue:#60a5fa;
   }
   *{box-sizing:border-box}
+  html{background:var(--bg)}
   body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);
     background:radial-gradient(1200px 600px at 50% -10%,#1d2a66 0%,var(--bg) 60%) fixed;min-height:100vh}
   a{color:var(--gold2)}
@@ -69,6 +70,10 @@
   th{color:var(--muted);font-weight:500}
   td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   .tblwrap{overflow-x:auto}
+  .ico{width:32px;height:32px;object-fit:contain;flex:none;vertical-align:middle;display:inline-block}
+  .ico-lg{width:44px;height:44px;object-fit:contain;flex:none;display:inline-block}
+  .act .left{display:flex;align-items:center;gap:12px}
+  .nmcell{display:flex;align-items:center;gap:10px}
   footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
   @media(max-width:560px){.hero{grid-template-columns:auto 1fr}.ring{grid-column:span 2;justify-self:start}}
 </style>
@@ -140,6 +145,8 @@
 
 <script>
 const API = "https://app.stathut.in";
+const ICONS = API + "/icons/";
+function ico(path, cls){ return path ? `<img class="${cls||"ico"}" src="${ICONS}${path.split("/").map(encodeURIComponent).join("/")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls||"ico"}"></span>`; }
 const $ = id => document.getElementById(id);
 let timers = [];
 
@@ -250,13 +257,13 @@ function render(d){
   if (!act.some(a => a.worker === "pet_house")) idle.push("Pet House");
   $("active").innerHTML = (act.length ? act.map((a,i) => `
     <div class="act">
-      <div>
+      <div class="left">${ico(a.icon,"ico-lg")}<div>
         <div class="nm">${esc(a.name)}
           <span class="tag">${a.village === "builder" ? "Builder Base" : a.worker.replace("_"," ")}</span>
           ${a.apprentice ? '<span class="tag app">Apprentice</span>' : ""}
         </div>
         <div class="lv">Level ${a.from_level} → ${a.to_level}</div>
-      </div>
+      </div></div>
       <div class="cd" id="cd${i}"></div>
     </div>`).join("") : `<div class="help">Nothing upgrading right now.</div>`)
     + (idle.length ? `<div class="help free">Idle: ${idle.join(", ")}</div>` : "");
@@ -280,7 +287,7 @@ function render(d){
       <div class="tblwrap"><table>
         <tr><th>Name</th><th>Now → Max</th><th>Levels left</th><th>Cost</th><th>Time</th></tr>
         ${rows.map(r => `<tr>
-          <td>${esc(r.name)}${r.count > 1 ? ` <span class="c" style="color:var(--muted)">×${r.count}</span>` : ""}</td>
+          <td><div class="nmcell">${ico(r.icon)}<span>${esc(r.name)}${r.count > 1 ? ` <span class="c" style="color:var(--muted)">×${r.count}</span>` : ""}</span></div></td>
           <td class="num">${r.levels.join(", ")} → ${r.max_level}</td>
           <td class="num">${r.levels_left}</td>
           <td class="num">${fmtCost(r.cost)}</td>
