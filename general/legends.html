@@ -333,7 +333,7 @@
         <tr data-tag="${esc(p.tag)}">
           <td class="lt-pos">${p.pos}</td>
           <td>
-            <div class="lt-name">${esc(p.name)}</div>
+            <div class="lt-name"><a href="/player/${esc((p.tag || "").replace("#", ""))}" onclick="event.stopPropagation()" style="color:inherit">${esc(p.name)}</a></div>
             <div class="lt-clan">${esc(p.clan_name || "No clan")}</div>
           </td>
           <td class="lt-num lt-trophy">🏆 ${p.trophies}</td>
