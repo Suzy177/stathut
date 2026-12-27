@@ -108,6 +108,20 @@
     .sh2-visitor-stat { width: 100%; color: var(--text-muted); font-size: 0.8rem; }
     .sh2-visitor-stat strong { color: var(--text-primary); }
 
+    .brand-logo { width: 44px; height: 44px; }
+    .search-results { max-width: 620px; margin: 0 auto 14px; display: grid; gap: 8px; text-align: left; }
+    .search-results:empty { display: none; }
+    .result-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-decoration: none; color: inherit; }
+    .result-row img, .result-row .no-badge { width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; background: var(--bg-soft); }
+    .result-row b { display: block; color: var(--text-primary); }
+    .result-row small { color: var(--text-muted); }
+    .search-note { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 8px; }
+    .recent { color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; }
+    .recent:empty { display: none; }
+    .recent a { display: inline-block; margin: 4px 4px 0; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--border-subtle); color: var(--text-primary); text-decoration: none; font-weight: 600; }
+    .recent a:hover { border-color: var(--border-glow); color: var(--accent-red); }
+    .recent button { background: none; border: none; color: var(--text-muted); text-decoration: underline; cursor: pointer; font-size: 0.8rem; margin-left: 6px; }
+
     @media (max-width: 560px) {
       .hero { padding: 48px 0 36px; }
       .search-shell { flex-wrap: wrap; }
@@ -123,7 +137,7 @@
     <!-- Navbar -->
     <nav class="navbar" aria-label="Main">
       <a href="/" class="brand" aria-label="StatHut home">
-        <span class="brand-badge">S</span>
+        <img src="/assets/stathut-logo.png" alt="" width="44" height="44" class="brand-logo">
         <span>StatHut<span style="color: var(--accent-red);">.in</span></span>
       </a>
       <div class="nav-links">
@@ -154,8 +168,9 @@
       <form class="search-shell" id="tagSearchForm" novalidate>
         <label for="searchType" class="sr-only">Search type</label>
         <select class="search-type" id="searchType">
-          <option value="player">Player</option>
-          <option value="clan">Clan</option>
+          <option value="player">Player tag</option>
+          <option value="clan">Clan tag</option>
+          <option value="clanname">Clan name</option>
         </select>
         <label for="tagInput" class="sr-only">Player or clan tag</label>
         <input type="text" id="tagInput" class="search-input" placeholder="Enter tag (e.g. #R2RGPCG)"
@@ -163,27 +178,29 @@
         <button type="submit" class="btn-inferno search-btn">Lookup</button>
       </form>
       <div class="search-error" id="searchError" role="alert"></div>
+      <div class="search-results" id="searchResults" aria-live="polite"></div>
 
       <div class="quick-tags">
         Try:
         <a href="/player/R2RGPCG">#R2RGPCG</a>
         <a href="/clan/PGPPQRLY">#PGPPQRLY</a>
       </div>
+      <div class="recent" id="recentSearches"></div>
     </section>
 
     <!-- Animated counters -->
     <section class="stats-strip" aria-label="StatHut at a glance">
       <div class="glass-card stat-box tilt-card">
-        <div class="stat-value" data-target="20">20</div>
-        <div class="stat-label">Min Legend Sync Cycle</div>
+        <div class="stat-value" id="statPlayers">12,000+</div>
+        <div class="stat-label">Players tracked</div>
       </div>
       <div class="glass-card stat-box tilt-card">
-        <div class="stat-value" data-target="2">2</div>
-        <div class="stat-label">Hr Clan &amp; War Snapshots</div>
+        <div class="stat-value" id="statClans">100+</div>
+        <div class="stat-label">Clans tracked</div>
       </div>
       <div class="glass-card stat-box tilt-card">
-        <div class="stat-value" data-target="10">10</div>
-        <div class="stat-label">Town Halls Covered (TH9–TH18)</div>
+        <div class="stat-value" id="statAttacks">Live</div>
+        <div class="stat-label">Legend attacks today</div>
       </div>
       <div class="glass-card stat-box tilt-card">
         <div class="stat-value">100%</div>
@@ -294,36 +311,87 @@
   </div>
 
   <script>
-    // 1. Tag search -> /player/TAG or /clan/TAG (the server-built pages)
+    var API = 'https://app.stathut.in';
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // 1. Search: player tag, clan tag, or clan name
+    var typeBox = document.getElementById('searchType');
+    var tagBox = document.getElementById('tagInput');
+    var errBox = document.getElementById('searchError');
+    var resBox = document.getElementById('searchResults');
+    typeBox.addEventListener('change', function () {
+      tagBox.placeholder = typeBox.value === 'clanname' ? 'Enter clan name (e.g. The Shield)' :
+        typeBox.value === 'clan' ? 'Enter clan tag (e.g. #PGPPQRLY)' : 'Enter tag (e.g. #R2RGPCG)';
+      errBox.textContent = ''; resBox.innerHTML = '';
+    });
     document.getElementById('tagSearchForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      var type = document.getElementById('searchType').value === 'clan' ? 'clan' : 'player';
-      var raw = document.getElementById('tagInput').value.toUpperCase().replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
-      var err = document.getElementById('searchError');
-      if (raw.length < 3) {
-        err.textContent = 'Please enter a valid tag, like #R2RGPCG.';
+      errBox.textContent = ''; resBox.innerHTML = '';
+      if (typeBox.value === 'clanname') {
+        var name = tagBox.value.trim();
+        if (name.length < 3) { errBox.textContent = 'Please type at least 3 letters of the clan name.'; return; }
+        resBox.innerHTML = '<div class="search-note">Searching…</div>';
+        fetch(API + '/search/clans?name=' + encodeURIComponent(name))
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (list) {
+            if (!list.length) { resBox.innerHTML = '<div class="search-note">No clans found with that name.</div>'; return; }
+            resBox.innerHTML = list.map(function (c) {
+              return '<a class="glass-card result-row" href="/clan/' + esc((c.tag || '').replace('#', '')) + '">' +
+                (c.badge ? '<img src="' + esc(c.badge) + '" alt="" width="36" height="36" loading="lazy">' : '<span class="no-badge"></span>') +
+                '<span><b>' + esc(c.name) + '</b><small>' + esc(c.tag) + ' · Level ' + esc(c.level) + ' · ' + esc(c.members) + '/50' +
+                (c.location ? ' · ' + esc(c.location) : '') + '</small></span></a>';
+            }).join('');
+          })
+          .catch(function () { resBox.innerHTML = '<div class="search-note">Clan search isn\'t available right now. Try searching by clan tag.</div>'; });
         return;
       }
-      err.textContent = '';
+      var type = typeBox.value === 'clan' ? 'clan' : 'player';
+      var raw = tagBox.value.toUpperCase().replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
+      if (raw.length < 3) { errBox.textContent = 'Please enter a valid tag, like #R2RGPCG.'; return; }
       window.location.href = '/' + type + '/' + raw;
     });
 
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // 2. Animated counters (the real number is already in the page for Google)
-    if (!reduceMotion) {
-      document.querySelectorAll('.stat-value[data-target]').forEach(function (el) {
-        var target = Number(el.dataset.target);
-        var current = 0;
-        var step = Math.max(1, Math.ceil(target / 24));
-        el.textContent = '0';
-        var timer = setInterval(function () {
-          current += step;
-          if (current >= target) { el.textContent = target; clearInterval(timer); }
-          else { el.textContent = current; }
-        }, 32);
+    // 1b. Recent searches (saved in this browser only)
+    (function () {
+      var box = document.getElementById('recentSearches');
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem('sh_recent') || '[]'); } catch (e) {}
+      list = list.filter(function (x) { return x && /^#[0-9A-Z]{3,15}$/.test(x.tag) && (x.type === 'player' || x.type === 'clan'); }).slice(0, 5);
+      if (!list.length) return;
+      box.innerHTML = 'Recent: ' + list.map(function (x) {
+        return '<a href="/' + x.type + '/' + x.tag.slice(1) + '">' + esc(x.name || x.tag) + '</a>';
+      }).join('') + '<button type="button" id="clearRecent">Clear</button>';
+      document.getElementById('clearRecent').addEventListener('click', function () {
+        try { localStorage.removeItem('sh_recent'); } catch (e) {}
+        box.innerHTML = '';
       });
+    })();
+
+    // 2. Live counters from the StatHut backend
+    function countUp(el, target) {
+      if (reduceMotion) { el.textContent = target.toLocaleString(); return; }
+      var start = null;
+      function step(t) {
+        if (start === null) start = t;
+        var k = Math.min(1, (t - start) / 900);
+        el.textContent = Math.round(target * k).toLocaleString();
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
+    fetch(API + '/site-stats')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (typeof d.players === 'number') countUp(document.getElementById('statPlayers'), d.players);
+        if (typeof d.clans === 'number') countUp(document.getElementById('statClans'), d.clans);
+        if (typeof d.legend_attacks_today === 'number') countUp(document.getElementById('statAttacks'), d.legend_attacks_today);
+      })
+      .catch(function () {});
 
     // 3. Subtle 3D tilt on cards (mouse only)
     if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
