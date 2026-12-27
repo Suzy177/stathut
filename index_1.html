@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StatHut – Clash of Clans Stats, Player Tracker &amp; CWL Tools</title>
+  <meta name="description" content="Free Clash of Clans stats: search any player, track Legend League, compare players, check CWL bonuses and explore Town Hall progression. Fast, simple and live.">
+  <meta name="theme-color" content="#F8FAFC">
+  <link rel="canonical" href="https://stathut.in/">
+  <meta property="og:title" content="StatHut – Clash of Clans Stats &amp; Player Tracker">
+  <meta property="og:description" content="Search any Clash of Clans player, track Legend League, compare players and check CWL bonuses. Free and live.">
+  <meta property="og:image" content="https://stathut.in/assets/stathut-logo.png">
+  <meta property="og:url" content="https://stathut.in/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="icon" type="image/png" href="/assets/stathut-logo.png">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GJLXJW3G7H"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GJLXJW3G7H');
+  </script>
+  <style>
+    .hero { text-align: center; padding: 84px 0 56px; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid rgba(220, 38, 38, 0.25);
+      color: #B91C1C; font-size: 0.82rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .hero p { max-width: 620px; margin: 0 auto 38px; color: var(--text-muted); font-size: 1.08rem; line-height: 1.6; }
+
+    /* Search bar */
+    .search-shell {
+      max-width: 620px; margin: 0 auto 18px; display: flex; gap: 10px; padding: 8px; border-radius: 16px;
+      background: #FFFFFF; border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 30px rgba(220, 38, 38, 0.08); transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .search-shell:focus-within { border-color: var(--accent-red); box-shadow: 0 8px 30px rgba(220, 38, 38, 0.16), 0 0 0 4px rgba(220, 38, 38, 0.08); }
+    .search-type {
+      background: var(--bg-soft); color: var(--accent-red); border: 1px solid rgba(220, 38, 38, 0.2);
+      border-radius: 10px; padding: 0 12px; font-weight: 600; font-size: 0.9rem; outline: none; cursor: pointer; min-height: 44px;
+    }
+    .search-type option { background: #FFFFFF; color: #0F172A; }
+    .search-input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text-primary); font-size: 1rem; padding: 12px 8px; outline: none; }
+    .search-input::placeholder { color: #94A3B8; }
+    .search-btn { padding: 12px 24px; font-size: 0.95rem; }
+    .search-error { min-height: 20px; color: #B91C1C; font-size: 0.85rem; margin-bottom: 6px; }
+    .quick-tags { color: var(--text-muted); font-size: 0.85rem; }
+    .quick-tags a { color: var(--accent-red); text-decoration: none; font-weight: 600; margin: 0 6px; }
+    .quick-tags a:hover { text-decoration: underline; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Animated counters */
+    .stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 44px 0 60px; }
+    .stat-box { padding: 22px; text-align: center; }
+    .stat-value { font-size: 1.9rem; font-weight: 800; color: var(--accent-red); margin-bottom: 4px; }
+    .stat-label { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+
+    /* Sections */
+    .block { margin-top: 64px; }
+    .section-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+    .section-lead { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .feature-card { padding: 24px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; }
+    .feature-icon {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.25rem;
+      background: var(--bg-soft); border: 1px solid rgba(220, 38, 38, 0.18); color: var(--accent-red);
+    }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; }
+    .feature-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+
+    /* Top Legend players */
+    .legend-list { list-style: none; display: grid; gap: 10px; }
+    .legend-row { display: flex; align-items: center; gap: 16px; padding: 14px 18px; text-decoration: none; color: inherit; }
+    .legend-rank { width: 28px; font-weight: 800; font-size: 1.1rem; color: var(--accent-red); }
+    .legend-who { flex: 1; min-width: 0; }
+    .legend-who b { display: block; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .legend-who small { color: var(--text-muted); }
+    .legend-trophies { color: var(--accent-gold); font-weight: 800; white-space: nowrap; }
+
+    /* Town Hall pills */
+    .th-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .th-pill {
+      padding: 10px 16px; border-radius: 999px; text-decoration: none; color: var(--text-primary); font-weight: 700; font-size: 0.9rem;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .th-pill:hover { border-color: var(--border-glow); color: var(--accent-red); }
+
+    /* About + FAQ */
+    .about { max-width: 820px; }
+    .faq { display: grid; gap: 10px; margin-top: 20px; }
+    .faq details { padding: 16px 20px; }
+    .faq summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+    .faq details p { margin-top: 12px; color: var(--text-muted); line-height: 1.6; }
+
+    .footer {
+      margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap;
+      justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: 0.85rem; line-height: 1.6;
+    }
+    .footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer nav a { color: var(--text-muted); text-decoration: none; }
+    .footer nav a:hover { color: var(--accent-red); }
+    .sh2-visitor-stat { width: 100%; color: var(--text-muted); font-size: 0.8rem; }
+    .sh2-visitor-stat strong { color: var(--text-primary); }
+
+    @media (max-width: 560px) {
+      .hero { padding: 48px 0 36px; }
+      .search-shell { flex-wrap: wrap; }
+      .search-input { flex-basis: calc(100% - 110px); }
+      .search-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-glow" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <!-- Navbar -->
+    <nav class="navbar" aria-label="Main">
+      <a href="/" class="brand" aria-label="StatHut home">
+        <span class="brand-badge">S</span>
+        <span>StatHut<span style="color: var(--accent-red);">.in</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/general/legends.html">Legend Tracker</a>
+        <a href="/general/upgrades.html">Upgrades</a>
+        <a href="/general/compare.html">Compare</a>
+        <a href="/general/cwl-bonus.html">CWL Bonus</a>
+        <a href="/general/#townhalls">Town Hall Guides</a>
+        <a href="/general/player.html">Search player</a>
+      </div>
+    </nav>
+
+    <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="live-dot"></span>
+        <span>Live Clash of Clans API • Free &amp; Ad-Free</span>
+      </div>
+      <h1>
+        Track Every Trophy.<br>
+        <span class="text-gradient">Clash of Clans Stats, Live.</span>
+      </h1>
+      <p>
+        Instant player and clan profiles, live Legend League tracking, player comparisons and Town Hall guides — built for speed with zero clutter.
+      </p>
+
+      <form class="search-shell" id="tagSearchForm" novalidate>
+        <label for="searchType" class="sr-only">Search type</label>
+        <select class="search-type" id="searchType">
+          <option value="player">Player</option>
+          <option value="clan">Clan</option>
+        </select>
+        <label for="tagInput" class="sr-only">Player or clan tag</label>
+        <input type="text" id="tagInput" class="search-input" placeholder="Enter tag (e.g. #R2RGPCG)"
+               autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="submit" class="btn-inferno search-btn">Lookup</button>
+      </form>
+      <div class="search-error" id="searchError" role="alert"></div>
+
+      <div class="quick-tags">
+        Try:
+        <a href="/player/R2RGPCG">#R2RGPCG</a>
+        <a href="/clan/PGPPQRLY">#PGPPQRLY</a>
+      </div>
+    </section>
+
+    <!-- Animated counters -->
+    <section class="stats-strip" aria-label="StatHut at a glance">
+      <div class="glass-card stat-box tilt-card">
+        <div class="stat-value" data-target="20">20</div>
+        <div class="stat-label">Min Legend Sync Cycle</div>
+      </div>
+      <div class="glass-card stat-box tilt-card">
+        <div class="stat-value" data-target="2">2</div>
+        <div class="stat-label">Hr Clan &amp; War Snapshots</div>
+      </div>
+      <div class="glass-card stat-box tilt-card">
+        <div class="stat-value" data-target="10">10</div>
+        <div class="stat-label">Town Halls Covered (TH9–TH18)</div>
+      </div>
+      <div class="glass-card stat-box tilt-card">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Free &amp; Live Data</div>
+      </div>
+    </section>
+
+    <!-- Feature cards -->
+    <section class="block" id="explore">
+      <h2 class="section-title">Core Tools</h2>
+      <p class="section-lead">Tools and references for any Clash of Clans player, no clan family required.</p>
+      <div class="feature-grid">
+        <a href="/general/legends.html" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+          <h3>Legend Tracker</h3>
+          <p>Live offense, defense and net trophies for the top players, globally and by country.</p>
+        </a>
+        <a href="/general/upgrades.html" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg></div>
+          <h3>Upgrade Tracker</h3>
+          <p>See what's left to upgrade in your village: heroes, equipment, troops, spells, pets and walls.</p>
+        </a>
+        <a href="/general/compare.html" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/></svg></div>
+          <h3>Compare Players</h3>
+          <p>Put two players side by side: trophies, war stars, donations and hero levels.</p>
+        </a>
+        <a href="/general/cwl-bonus.html" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></div>
+          <h3>CWL Bonus Decider</h3>
+          <p>Look up any clan's live CWL performance and rank members with adjustable weighted scoring.</p>
+        </a>
+        <a href="/general/player.html" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>Player Search</h3>
+          <p>Look up any player by tag to see their full live profile.</p>
+        </a>
+        <a href="/general/#troops" class="glass-card feature-card tilt-card">
+          <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Troops, Heroes &amp; Strategy</h3>
+          <p>Troop, hero, spell and pet references, plus strategy tips for any Clash of Clans player.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Top Legend players -->
+    <section class="block" id="top-legends">
+      <h2 class="section-title"><span class="live-dot"></span> Top Legend players right now</h2>
+      <p class="section-lead">Today's highest-trophy players in Legend League. <a href="/general/legends.html">See the full tracker →</a></p>
+      <ol class="legend-list" id="shTopLegends"></ol>
+    </section>
+
+    <!-- Town Hall guides -->
+    <section class="block" id="townhalls">
+      <h2 class="section-title">Town Hall guides</h2>
+      <p class="section-lead">TH9 through TH18 at a glance. Pick a level to open the full progression guide.</p>
+      <div class="th-pills">
+        <a class="th-pill" href="/general/#townhalls">TH9</a>
+        <a class="th-pill" href="/general/#townhalls">TH10</a>
+        <a class="th-pill" href="/general/#townhalls">TH11</a>
+        <a class="th-pill" href="/general/#townhalls">TH12</a>
+        <a class="th-pill" href="/general/#townhalls">TH13</a>
+        <a class="th-pill" href="/general/#townhalls">TH14</a>
+        <a class="th-pill" href="/general/#townhalls">TH15</a>
+        <a class="th-pill" href="/general/#townhalls">TH16</a>
+        <a class="th-pill" href="/general/#townhalls">TH17</a>
+        <a class="th-pill" href="/general/#townhalls">TH18</a>
+      </div>
+    </section>
+
+    <!-- About + FAQ -->
+    <section class="block about" id="about">
+      <h2 class="section-title">What is StatHut?</h2>
+      <p class="section-lead">StatHut is a free Clash of Clans stats site made by players, for players. Look up any player by tag, follow the top Legend League players live, compare two accounts side by side, and explore Town Hall, troop, hero and strategy guides, all in one place.</p>
+      <h2 class="section-title" style="margin-top: 40px;">Frequently asked questions</h2>
+      <div class="faq">
+        <details class="glass-card">
+          <summary>How do I find my Clash of Clans player tag?</summary>
+          <p>Open Clash of Clans and tap your name or experience level at the top left. Your player tag is shown under your name and starts with #. Copy it and paste it into the StatHut search box.</p>
+        </details>
+        <details class="glass-card">
+          <summary>Is StatHut free?</summary>
+          <p>Yes. Every tool on StatHut is free to use, with no account or sign-up needed.</p>
+        </details>
+        <details class="glass-card">
+          <summary>Where does StatHut get its data?</summary>
+          <p>From the official Clash of Clans API by Supercell. Player pages refresh automatically every few hours, and the Legend Tracker updates throughout the day.</p>
+        </details>
+        <details class="glass-card">
+          <summary>Is StatHut an official Supercell site?</summary>
+          <p>No. StatHut is a fan-made community resource and is not affiliated with or endorsed by Supercell.</p>
+        </details>
+      </div>
+    </section>
+    </main>
+
+    <footer class="footer">
+      <span>StatHut · a fan-made Clash of Clans community resource. Not affiliated with Supercell.</span>
+      <nav aria-label="Footer">
+        <a href="/general/">General</a>
+        <a href="/general/legends.html">Legends</a>
+        <a href="/general/player.html">Player Search</a>
+        <a href="/general/#heroes">Heroes</a>
+        <a href="/general/#strategy">Strategy</a>
+      </nav>
+      <div class="sh2-visitor-stat" id="sh2VisitorStat"></div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Tag search -> /player/TAG or /clan/TAG (the server-built pages)
+    document.getElementById('tagSearchForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var type = document.getElementById('searchType').value === 'clan' ? 'clan' : 'player';
+      var raw = document.getElementById('tagInput').value.toUpperCase().replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
+      var err = document.getElementById('searchError');
+      if (raw.length < 3) {
+        err.textContent = 'Please enter a valid tag, like #R2RGPCG.';
+        return;
+      }
+      err.textContent = '';
+      window.location.href = '/' + type + '/' + raw;
+    });
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 2. Animated counters (the real number is already in the page for Google)
+    if (!reduceMotion) {
+      document.querySelectorAll('.stat-value[data-target]').forEach(function (el) {
+        var target = Number(el.dataset.target);
+        var current = 0;
+        var step = Math.max(1, Math.ceil(target / 24));
+        el.textContent = '0';
+        var timer = setInterval(function () {
+          current += step;
+          if (current >= target) { el.textContent = target; clearInterval(timer); }
+          else { el.textContent = current; }
+        }, 32);
+      });
+    }
+
+    // 3. Subtle 3D tilt on cards (mouse only)
+    if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('.tilt-card').forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+          var rect = card.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width - 0.5;
+          var y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = 'perspective(700px) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 6).toFixed(2) + 'deg) translateY(-3px)';
+        });
+        card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+      });
+    }
+
+    // 4. Top Legend players (same API as before)
+    (function () {
+      var box = document.getElementById('shTopLegends');
+      if (!box) return;
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      };
+      fetch('https://app.stathut.in/legends/leaderboard')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) {
+          var players = (d.players || []).slice(0, 5);
+          if (!players.length) throw new Error('empty');
+          box.innerHTML = players.map(function (p, i) {
+            return '<li><a class="glass-card legend-row" href="/player/' + esc((p.tag || '').replace('#', '')) + '">' +
+              '<span class="legend-rank">' + (i + 1) + '</span>' +
+              '<span class="legend-who"><b>' + esc(p.name) + '</b><small>' + esc(p.clan_name || 'No clan') + '</small></span>' +
+              '<span class="legend-trophies">🏆 ' + esc(p.trophies) + '</span></a></li>';
+          }).join('');
+        })
+        .catch(function () { box.closest('section').style.display = 'none'; });
+    })();
+  </script>
+  <script src="/visitor-counter.js" defer></script>
+</body>
+</html>
